@@ -1,0 +1,38 @@
+=== Gap Verification: break GET /api/bookings?owner=... filter (on baseline dd7cf09) ===
+=== Temporary diff in server/index.js ===
+diff --git a/server/index.js b/server/index.js
+index 2942073..a056738 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -107,9 +107,7 @@ createServer(async (request, response) => {
+       FROM bookings b
+       JOIN rooms r ON r.id = b.room_id
+     `;
+-    const rows = owner
+-      ? db.prepare(`${baseQuery} WHERE b.owner = ? ORDER BY b.date ASC, b.start_time ASC, b.id ASC`).all(owner)
+-      : db.prepare(`${baseQuery} ORDER BY b.date ASC, b.start_time ASC, b.id ASC`).all();
++    const rows = db.prepare(`${baseQuery} ORDER BY b.date ASC, b.start_time ASC, b.id ASC`).all();
+     return send(response, 200, rows);
+   }
+
+=== Command: npm test (exit code: 0) ===
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (583.0989ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (4.9563ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (28.9287ms)
+✔ hai lịch liền kề đều được nhận (37.836ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (33.2561ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (7.5276ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (70.8176ms)
+✔ hủy lịch không tồn tại trả 404 (13.0163ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (46.2069ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1500.0812

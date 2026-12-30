@@ -1,0 +1,329 @@
+=== 5 Mutation Checks Before Refactor (against tests/bookings-characterization.test.js) ===
+
+------------------------------------------------------------
+### Mutation 1: Bỏ lọc ?owner=... trong GET /api/bookings
+Exit code: 1
+Diff:
+diff --git a/server/index.js b/server/index.js
+index 2942073..a056738 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -107,9 +107,7 @@ createServer(async (request, response) => {
+       FROM bookings b
+       JOIN rooms r ON r.id = b.room_id
+     `;
+-    const rows = owner
+-      ? db.prepare(`${baseQuery} WHERE b.owner = ? ORDER BY b.date ASC, b.start_time ASC, b.id ASC`).all(owner)
+-      : db.prepare(`${baseQuery} ORDER BY b.date ASC, b.start_time ASC, b.id ASC`).all();
++    const rows = db.prepare(`${baseQuery} ORDER BY b.date ASC, b.start_time ASC, b.id ASC`).all();
+     return send(response, 200, rows);
+   }
+Test output:
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (502.0482ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (6.6308ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (24.7487ms)
+✔ hai lịch liền kề đều được nhận (34.9204ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (30.6952ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (8.6846ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (40.7677ms)
+✔ hủy lịch không tồn tại trả 404 (4.9094ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (61.1921ms)
+✖ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (448.1838ms)
+✔ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (78.2512ms)
+✔ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (36.2639ms)
+✔ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (217.789ms)
+✔ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (63.2045ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1459.0118
+
+✖ failing tests:
+
+test at tests\bookings-characterization.test.js:18:1
+✖ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (448.1838ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(namRes.body.every((item) => item.owner === 'Nam' && typeof item.roomName === 'string'))
+  
+      at TestContext.<anonymous> (file:///d:/AI%20Driven/session%2011/session11_btap2/ex09/app/tests/bookings-characterization.test.js:22:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+------------------------------------------------------------
+### Mutation 2: Bỏ điều kiện !skipConflicts khi đặt lịch lặp trùng một phần
+Exit code: 1
+Diff:
+diff --git a/server/index.js b/server/index.js
+index 2942073..71fa36d 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -165,7 +165,7 @@ createServer(async (request, response) => {
+       return send(response, 409, {error: 'Tất cả các tuần được chọn đều đã có lịch đặt'});
+     }
+ 
+-    if (conflictDates.length > 0 && !skipConflicts) {
++    if (conflictDates.length > 0) {
+       return send(response, 409, {
+         error: 'Một số tuần đã có lịch đặt',
+         partialConflict: true,
+Test output:
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (1062.9556ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (4.9073ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (27.9776ms)
+✔ hai lịch liền kề đều được nhận (16.3205ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (27.225ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (10.3517ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (61.8691ms)
+✔ hủy lịch không tồn tại trả 404 (4.1204ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (36.584ms)
+✔ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (1124.7933ms)
+✖ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (36.4356ms)
+✔ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (22.2819ms)
+✔ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (226.2751ms)
+✔ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (84.2411ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2419.5177
+
+✖ failing tests:
+
+test at tests\bookings-characterization.test.js:41:1
+✖ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (36.4356ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 201
+  
+      at TestContext.<anonymous> (file:///d:/AI%20Driven/session%2011/session11_btap2/ex09/app/tests/bookings-characterization.test.js:52:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+------------------------------------------------------------
+### Mutation 3: Đổi biên kiểm tra số tuần lặp từ 2..12 sang 1..20
+Exit code: 1
+Diff:
+diff --git a/server/index.js b/server/index.js
+index 2942073..0c0b7bc 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -146,7 +146,7 @@ createServer(async (request, response) => {
+       return send(response, 201, {ok: true});
+     }
+ 
+-    if (!Number.isInteger(weeks) || weeks < 2 || weeks > 12) {
++    if (!Number.isInteger(weeks) || weeks < 1 || weeks > 20) {
+       return send(response, 400, {error: 'Số tuần lặp phải là số nguyên từ 2 đến 12'});
+     }
+Test output:
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (243.2508ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (6.3374ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (20.8558ms)
+✔ hai lịch liền kề đều được nhận (36.3586ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (31.0243ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (8.6897ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (41.0021ms)
+✔ hủy lịch không tồn tại trả 404 (14.6619ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (47.9101ms)
+✔ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (295.8094ms)
+✔ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (45.4702ms)
+✖ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (16.2454ms)
+✔ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (180.5782ms)
+✔ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (65.1714ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 909.0271
+
+✖ failing tests:
+
+test at tests\bookings-characterization.test.js:75:1
+✖ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (16.2454ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 400
+  
+      at TestContext.<anonymous> (file:///d:/AI%20Driven/session%2011/session11_btap2/ex09/app/tests/bookings-characterization.test.js:83:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+------------------------------------------------------------
+### Mutation 4: Bỏ điều kiện date >= ? khi hủy scope: following
+Exit code: 1
+Diff:
+diff --git a/server/index.js b/server/index.js
+index 2942073..74c97ff 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -218,9 +218,9 @@ createServer(async (request, response) => {
+     if (scope === 'following' && existing.seriesId) {
+       const candidates = db
+         .prepare(
+-          "SELECT id, date, start_time AS startTime FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC",
++          "SELECT id, date, start_time AS startTime FROM bookings WHERE series_id = ? AND status = 'booked' ORDER BY date ASC, id ASC",
+         )
+-        .all(existing.seriesId, existing.date);
++        .all(existing.seriesId);
+       cancelledIds = candidates.filter((row) => isBookingNotStarted(row, current)).map((row) => row.id);
+       if (candidates.length > 0 && cancelledIds.length === 0) {
+         return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua'});
+Test output:
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (491.8132ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (8.0161ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (26.9646ms)
+✔ hai lịch liền kề đều được nhận (19.4862ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (51.4625ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (11.0718ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (53.2876ms)
+✔ hủy lịch không tồn tại trả 404 (5.9398ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (67.579ms)
+✔ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (390.8421ms)
+✔ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (55.6205ms)
+✔ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (13.6512ms)
+✖ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (94.8907ms)
+✔ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (88.969ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 977.8256
+
+✖ failing tests:
+
+test at tests\bookings-characterization.test.js:88:1
+✖ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (94.8907ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   9,
+      10,
+      11
+    ]
+  
+      at TestContext.<anonymous> (file:///d:/AI%20Driven/session%2011/session11_btap2/ex09/app/tests/bookings-characterization.test.js:105:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 9, 10, 11 ],
+    expected: [ 10, 11 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+------------------------------------------------------------
+### Mutation 5: Bỏ AND status = 'booked' trong clashStmt (khung giờ đã hủy không mở lại)
+Exit code: 1
+Diff:
+diff --git a/server/index.js b/server/index.js
+index 2942073..cee60f4 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -134,7 +134,7 @@ createServer(async (request, response) => {
+     }
+ 
+     const clashStmt = db.prepare(
+-      "SELECT id FROM bookings WHERE room_id = ? AND date = ? AND status = 'booked' AND start_time < ? AND end_time > ?",
++      "SELECT id FROM bookings WHERE room_id = ? AND date = ? AND start_time < ? AND end_time > ?",
+     );
+ 
+     if (!repeatWeekly) {
+Test output:
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (677.5587ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (7.0394ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (23.9585ms)
+✔ hai lịch liền kề đều được nhận (19.0204ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (40.9996ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (22.5788ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (53.4554ms)
+✔ hủy lịch không tồn tại trả 404 (14.6604ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (48.3867ms)
+✔ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (685.1777ms)
+✔ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (46.0153ms)
+✔ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (26.3055ms)
+✔ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (167.8524ms)
+✖ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (47.1483ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1632.6739
+
+✖ failing tests:
+
+test at tests\bookings-characterization.test.js:153:1
+✖ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (47.1483ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 201
+  
+      at TestContext.<anonymous> (file:///d:/AI%20Driven/session%2011/session11_btap2/ex09/app/tests/bookings-characterization.test.js:163:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

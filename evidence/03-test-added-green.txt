@@ -1,0 +1,28 @@
+=== Added characterization tests (tests/bookings-characterization.test.js) ===
+=== Command: npm test (exit code: 0) ===
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (790.7802ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (7.8653ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (12.6663ms)
+✔ hai lịch liền kề đều được nhận (26.0887ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (42.3115ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (20.0373ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (40.4994ms)
+✔ hủy lịch không tồn tại trả 404 (20.3246ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (62.6169ms)
+✔ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (938.9421ms)
+✔ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (76.1722ms)
+✔ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (30.5275ms)
+✔ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (166.7471ms)
+✔ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (33.8583ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1941.3198

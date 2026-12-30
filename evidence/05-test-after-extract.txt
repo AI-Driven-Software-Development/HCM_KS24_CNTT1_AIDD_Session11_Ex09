@@ -1,0 +1,49 @@
+=== After extracting booking routes into server/bookings.js ===
+=== Command: npm test (exit code: 0) ===
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (342.9831ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (7.4754ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (21.1094ms)
+✔ hai lịch liền kề đều được nhận (19.88ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (35.6001ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (6.6294ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (45.2159ms)
+✔ hủy lịch không tồn tại trả 404 (13.0613ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (64.9282ms)
+✔ GET /api/bookings?owner=... lọc đúng chủ sở hữu, kèm roomName và sắp xếp theo ngày/giờ (288.0921ms)
+✔ POST /api/bookings lặp với skipConflicts chỉ tạo tuần trống chung seriesId và trả 409 nếu trùng hết (29.8083ms)
+✔ POST /api/bookings lặp với weeks ngoài 2..12 hoặc không nguyên trả 400 (29.7725ms)
+✔ PATCH /api/bookings/:id/cancel scope following chỉ hủy các buổi chưa bắt đầu từ buổi chọn trở đi và trả 409 nếu tất cả đã qua (145.5768ms)
+✔ POST /api/bookings/:id/cancel không truyền body mặc định hủy 1 buổi và mở lại khung giờ để đặt mới (43.8415ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 770.9296
+
+=== git status ===
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   server/index.js
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	evidence/
+	server/bookings.js
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+=== git diff --stat ===
+ server/index.js | 161 ++------------------------------------------------------
+ 1 file changed, 3 insertions(+), 158 deletions(-)
+
+=== git diff --stat -- tests ===
+(empty - tests unchanged)

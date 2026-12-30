@@ -1,0 +1,23 @@
+=== Commit: dd7cf09 (chore: initial ex09 app) ===
+=== Command: npm test (exit code: 0) ===
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (333.2303ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (3.8941ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (26.4299ms)
+✔ hai lịch liền kề đều được nhận (35.6938ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (42.4195ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (15.3535ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (60.0543ms)
+✔ hủy lịch không tồn tại trả 404 (4.7617ms)
+✔ hủy lịch đã qua bị từ chối, lịch vẫn "Đã đặt" (38.5788ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 770.3737
